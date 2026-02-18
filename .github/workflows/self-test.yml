@@ -1,0 +1,33 @@
+name: Self-Test Assay Verify
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    name: Assay Compliance Check
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Assay verification (BYOK)
+        uses: gtsbahamas/assay-verify@v1
+        id: assay
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          scan-mode: 'full'
+
+      - name: Print results
+        if: always()
+        run: |
+          echo "Compliance score: ${{ steps.assay.outputs.compliance-score }}%"
+          echo "Total claims: ${{ steps.assay.outputs.total-claims }}"
+          echo "Pass: ${{ steps.assay.outputs.pass-count }}"
+          echo "Fail: ${{ steps.assay.outputs.fail-count }}"
+          echo "Partial: ${{ steps.assay.outputs.partial-count }}"
