@@ -1,0 +1,5 @@
+node_modules/
+*.tsbuildinfo
+
+# Keep dist/ committed (pre-built for GitHub Actions)
+!dist/
